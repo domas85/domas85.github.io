@@ -507,7 +507,7 @@
           .map(function (image) {
             return (
               '<button class="shot zoom" type="button" aria-label="Enlarge image">' +
-              '<img src="' + esc(image.src) + '" alt="' + esc(image.alt || "") + '" loading="lazy" decoding="async"></button>'
+              imageTag(image) + "</button>"
             );
           })
           .join("") +
@@ -526,6 +526,14 @@
       );
     }
     return "";
+  }
+
+  // An image entry can give `gif` (animated) and `src` (still). The GIF is shown, and if
+  // it fails to load the still is used instead (see the error listener at the bottom).
+  function imageTag(image) {
+    var src = image.gif || image.src;
+    var fallback = image.gif && image.src ? ' data-fallback="' + esc(image.src) + '"' : "";
+    return '<img src="' + esc(src) + '"' + fallback + ' alt="' + esc(image.alt || "") + '" loading="lazy" decoding="async">';
   }
 
   // Source files are fetched the first time their block is opened.
@@ -699,9 +707,15 @@
   function setupLightbox(root) {
     var buttons = Array.prototype.slice.call(root.querySelectorAll(".zoom"));
     if (!buttons.length) return;
+    // Read each image when it is opened, so a GIF that fell back to its still shows the still.
     var images = buttons.map(function (button) {
       var image = $("img", button);
-      return { src: image.getAttribute("src"), alt: image.getAttribute("alt") };
+      return {
+        get src() {
+          return image.getAttribute("src");
+        },
+        alt: image.getAttribute("alt"),
+      };
     });
     var dialog = document.createElement("dialog");
     dialog.className = "lightbox";
@@ -748,6 +762,22 @@
       if (e.key === "ArrowRight") go(current + 1);
     });
   }
+
+  /* ---------- GIF fallback ----------
+     Image load errors don't bubble, so listen in the capture phase. Each image
+     swaps to its still once; the attribute is removed so it can't loop. */
+
+  document.addEventListener(
+    "error",
+    function (e) {
+      var image = e.target;
+      if (!image || image.tagName !== "IMG" || !image.hasAttribute("data-fallback")) return;
+      var still = image.getAttribute("data-fallback");
+      image.removeAttribute("data-fallback");
+      image.setAttribute("src", still);
+    },
+    true
+  );
 
   /* ---------- boot ---------- */
 

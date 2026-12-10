@@ -59,7 +59,8 @@ window.SITE = {
    - links         any of: itch, github, steam, trailer, website. Omit or "" to hide.
    - highlights    "My contributions": each has a title and a list of blocks, where
                    a block is a string (paragraph),
-                   { images: [{ src, alt }], columns: 2 }  or
+                   { images: [{ src, alt }], columns: 2 }  (add gif: "….gif" to an image
+                   to show the animation, with src as the still used if it fails)  or
                    { code: "assets/code/…/File.cpp" }  (a real source file, shown on demand)
    - takeaways     bullet list at the end of the project page
    - gallery       optional extra screenshots: [{ src, alt }]
@@ -67,6 +68,61 @@ window.SITE = {
    -------------------------------------------------------------------------- */
 
 window.PROJECTS = [
+  {
+    id: "gallery-of-delusions",
+    title: "Gallery of Delusions",
+    tagline:
+      "It is an online Co-Op game where you have to communicate to spot the differences. Walk through multiple rooms, talk with your friends, compare and spot the anomalies. But beware.. of the looming threat.",
+    featured: true,
+    tags: ["Unreal Engine", "AI", "Multiplayer"],
+    context: "Futuregames, Graduation Project",
+    engine: "Unreal Engine",
+    language: "C++",
+    role: "Game Programmer",
+    team: "6 people",
+    duration: "10 weeks",
+    cover: "assets/img/gallery-of-delusions/cover.png",
+    hue: 330,
+    video: "",
+    links: {
+      steam: "https://store.steampowered.com/app/4595590/Gallery_of_Delusions/",
+    },
+    overview: [
+      "The graduation project is the last assignment from Futuregames before the internship starts and it lasts for 10 weeks. It is very open ended so you could choose to do anything. Me and most of the classmates I worked with on GP4 Project Liminal decided to continue developing it and make it into a Steam release under the name “Gallery of Delusions”. My main goals were to overhaul the Roseman AI using the Goal Oriented Action Planning system, adding a new AI enemy “The Curator”, rework voice chat and a non-interactable desync system.",
+      "We needed to make a plan for the upcoming 10 weeks, but just to say I would come to realize that my plan was a bit too optimistic. And in the end we had to cut “The Curator” and the non-interactable desync system.",
+    ],
+    highlights: [
+      {
+        title: "Roseman Rework",
+        blocks: [
+          { images: [{ gif: "assets/img/gallery-of-delusions/roseman-debug.gif", src: "assets/img/gallery-of-delusions/roseman-debug.webp", alt: "The Roseman in game with GOAP debug information on screen" }] },
+          "My main responsibility was to change the current AI system to the Goal Oriented Action Planning system or GOAP for short. And using the system implement the different actions for it that the designers say are appropriate. The current Roseman has flaws and my task is to implement the design changes making the Roseman more interesting. Arguably the GOAP system was a bit of overkill for the kind of AI we needed, but I chose to make this system mainly for learning and researching a system that I need to implement.",
+          "To summarize the GOAP system, it basically has different components or parts that work together. You have the planner that is the brains of the AI. It uses A* and multiple different actions to reach a certain world state. It checks the actions precondition and effect searching for the best sequence of actions to reach a determined goal. The planner does not know what exactly the action does; it only knows how the world state would change if those actions are executed.",
+          { code: "assets/code/gallery-of-delusions/Planner.cpp" },
+          "Actions are like the building blocks to reach the goal. You define the preconditions meaning the world state needs to have the same conditions to even be able to execute this action. And then you have effects, that are just what in the world state changed. For example, your AI picks up a health item then you change the world state so it knows that it has it so the next time it takes damage it won’t need to search for it. Actions can be instant or ticking actions, this is where your logic lives so you can have it do almost anything.",
+          { code: "assets/code/gallery-of-delusions/DisengageMeterAction.cpp" },
+          "The world state is similar to a blackboard, but a bit more simple containing usually boolean, integers and enums. It represents what the GOAP system knows of the world and similarly the goal is a state of world state the AI agent is trying to reach. Goals can be prioritized if you want your AI to prioritize a certain goal over another, for example if you want your AI to be more defensive you could prioritize the HealSelf and GetCover goals instead of AttackPlayer making your AI feel a lot more passive.",
+          { images: [{ gif: "assets/img/gallery-of-delusions/world-state-debug.gif", src: "assets/img/gallery-of-delusions/world-state-debug.webp", alt: "On-screen debug text showing the current goal, action and world state" }] },
+          "And to tie everything together I have a GOAP component that controls the whole execution flow and checks for new goal priorities.",
+          { code: "assets/code/gallery-of-delusions/TheGoapComponent.cpp" },
+          "To make a complete AI system I completely underestimated how long it would take so my plan looked a bit too optimistic and because it was taking too much time to implement the Roseman we had to cut “The Curator” enemy to make more time to polish what we already have.",
+          "This was my first attempt at implementing Goal Oriented Action Planning and reworking the Roseman. And even though it is missing a lot of polish, overall I am happy how my implementation of GOAP turned out. If you are interested you can find the full implementation on my GitHub.",
+        ],
+      },
+      {
+        title: "Voice Chat Rework",
+        blocks: [
+          "Throughout GP4 and the Graduation Project we had one recurring crash with voice chat that happened on every level transition if someone was speaking. It said something like the world was cleaning up an audio component that did not exist anymore. So I took up the task of debugging and refactoring a lot of the blueprint from GP4 trying to fix this crash. And eventually I landed on a solution that worked most of the time.",
+        ],
+      },
+    ],
+    takeaways: [
+      "Learned a lot about Goal Oriented Action Planning and implementing a simple version of it.",
+      "It can be hard to estimate for how long it will take a new system that you have not worked on before. I should have looked at it more realistically and managed my time more effectively.",
+      "With a tight deadline you have to make compromises and cut features to make up some time for polish.",
+    ],
+  },
+
   {
     id: "project-liminal",
     title: "Project Liminal",
@@ -207,7 +263,7 @@ window.PROJECTS = [
     title: "Shattered Veil",
     tagline:
       "A Celtic mythology inspired Action-Adventure game. Fight groups of enemies, solve puzzles and use your special sight to uncover mysteries. But be careful or you will meet the evil leader's gaze.",
-    featured: true,
+    featured: false,
     tags: ["Unity", "AI", "Gameplay"],
     context: "Futuregames, Game Project 2",
     engine: "Unity",
